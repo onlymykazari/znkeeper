@@ -233,8 +233,17 @@ fd 形式的 `flock`（toybox 不支持，改用 `mkdir` 原子锁）、逐个�
   apply 已单独验证无害，但整条命令没跑过。
 - **late-load → 看门狗 → nsenter 的完整自然链**：nseter 修复、看门狗自动拉起、
   从引导命名空间自切命名空间都分别实测过；三者串起来要等下一次真重启后自然发生。
-- **`softreboot` 命令**和 **`emulated-soft-reboot.sh` 钩子在真实 `ksud soft-reboot` 里的表现**：
-  `pre-softreboot` 的逻辑单独测过，钩子被 ksud 调用这一步没测。
+- **`softreboot` 命令 + `emulated-soft-reboot.sh` 钩子在真实 `ksud soft-reboot` 里的表现**：
+  实测通过。守卫的软重启后直接 HEALTHY（新 system_server 13 秒），恰好一个 daemon、
+  bridge 已连接，Vector 日志里没有 #878 的任何特征（socket 冲突、互相转发、栈溢出）；
+  看门狗在过渡期因修复锁正确让路。
+- **复现 #878 后的救援**：实测通过。删掉 `/data/adb/lspd/lock` 制造"锁已衰减"的前提
+  （这正是 #878 的机制：v2.2 的锁对象被 GC 后文件锁就释放了），再跑一遍重放的
+  `service.sh` → 两个活 daemon 被看门狗按名认出（"会互杀，#878"），3 秒全停并起一个
+  受管的，system_server 全程不动，没有关任何应用。顺带确认了一个 Vector 行为：
+  存活 daemon 的锁还没被 GC 时，新 daemon 的单实例检查会**静默退 0**（无输出、无日志），
+  所以 #878 只在 daemon 跑了足够久、锁已衰减后才会发生——这与昨天 8 小时旧 daemon
+  出事的现场一致。
 - Magisk、APatch 分支；Magisk 自带 Zygisk、ReZygisk 等其他 Zygisk 实现
 - Vector canary（≥ 3116，#878 已修复）下的行为；LSPosed
 - 1.2 版的那台 Redmi（HyperOS 4 / Android 17）
