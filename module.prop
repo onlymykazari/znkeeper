@@ -1,6 +1,6 @@
 id=znkeeper
-name=ZN Daemon Keeper
-version=1.2
-versionCode=3
-author=vec-activation
-description=One-tap repair/restore for the Vector framework (Action button). Healthy: status only. Unhealthy: volume-key menu - UP=soft-reboot framework, DOWN=activate/restore (sepolicy + ZN daemon + vectord + zygote injection + verify), 30s no-key=cancel. Terminal: su -c sh /data/adb/modules/znkeeper/action.sh
+name=Vector Keeper (znkeeper)
+version=2.0
+versionCode=20
+author=onlymykazari
+description=Keeps Zygisk Next and Vector up on temporary root. Action = diagnose and repair without rebooting (the device is never rebooted, root is never lost). Terminal: su -c sh /data/adb/modules/znkeeper/znkeeper.sh status

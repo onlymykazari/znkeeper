@@ -1,0 +1,5 @@
+# These files run on Android: a CRLF checkout turns every line into a shell
+# error, so the working tree gets LF whatever core.autocrlf says.
+*.sh         text eol=lf
+module.prop  text eol=lf
+*.md         text eol=lf
